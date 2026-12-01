@@ -20,6 +20,7 @@ theorem hasDerivAt_firstIntegral
       (W r * P r) * (2 * 1)) / (2 * r) ^ 2 -
       2 * (P r + C / W r) ^ 1 * ((P r / r + C * P r / (W r) ^ 2) +
         (0 * W r - C * P r) / (W r) ^ 2) / 4 = 0
-  field_simp [hr, hw] <;> ring
+  field_simp [hr, hw]
+  ring
 
 end SchwarzschildODE
