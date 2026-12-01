@@ -1,9 +1,9 @@
-name: Check Schwarzschild first integral
+name: Check Schwarzschild radial equation
 on:
   push:
     branches: [research/mo-185665-schwarzschild]
     paths:
-      - research/mo-185665/SchwarzschildFirstIntegral.lean
+      - 'research/mo-185665/*.lean'
       - .github/workflows/check-schwarzschild.yml
 permissions:
   contents: read
@@ -31,10 +31,20 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           lean --version
-      - name: Compile the first integral and print its axiom dependencies
+      - name: Compile the two proofs and print their axiom dependencies
         working-directory: mathlib
         run: |
           lake exe cache get
-          cp ../research/mo-185665/SchwarzschildFirstIntegral.lean "$RUNNER_TEMP/Check.lean"
-          echo '#print axioms SchwarzschildODE.hasDerivAt_firstIntegral' >> "$RUNNER_TEMP/Check.lean"
-          lake env lean -DwarningAsError=true "$RUNNER_TEMP/Check.lean"
+          check_file() {
+            local file="$1"
+            shift
+            cp "$GITHUB_WORKSPACE/research/mo-185665/$file" "$RUNNER_TEMP/$file"
+            for theorem in "$@"; do
+              echo "#print axioms SchwarzschildODE.$theorem" >> "$RUNNER_TEMP/$file"
+            done
+            lake env lean -DwarningAsError=true "$RUNNER_TEMP/$file"
+          }
+          check_file SchwarzschildFirstIntegral.lean hasDerivAt_firstIntegral
+          check_file SchwarzschildParametric.lean hasDerivAt_radius radiusSlope_eq \
+            hasDerivAt_fieldValue hasDerivAt_radiusSlope fieldValue_sub_radius_sq \
+            tendsto_fieldValue_sub_radius_sq hasDerivAt_radialSlope radial_equation

@@ -124,4 +124,15 @@ The largest-root rule applies to $x$ and keeps the intended branch when using th
 
 Symbolic differentiation gives zero for the derivative of the first integral after substitution of the ODE. It also gives zero for the ODE residual on the algebraic and positive-mass logarithmic branches. The integral argument proves the converse and behavior at infinity for all real $d$. Polynomial elimination and substitution each verify the implicit cubic. Symbolic evaluation also gives $-2C$ for the squared leading coefficient at the minimum.
 
-The companion [Lean draft](SchwarzschildFirstIntegral.lean) states the pointwise vanishing derivative of the first integral under the ODE hypotheses. The [Lean check](../../.github/workflows/check-schwarzschild.yml) is configured to compile it with Lean 4.33.1 and the catalogue's pinned Mathlib, then print its axiom dependencies. [Both attempts on December 1](https://github.com/moussan/open-math-agents/actions/runs/46755643795) ended before GitHub assigned a runner. The first-integral lemma still awaits a kernel verdict. A full Lean treatment also needs to construct the exterior solution for arbitrary $C$ and prove its asymptotic behavior and uniqueness under the stronger boundary condition.
+### Lean kernel results
+
+The official Lean web editor accepted both files with Lean 4.37.0-rc1 and its latest Mathlib. All nine theorem audits printed only `propext`, `Classical.choice`, and `Quot.sound`.
+
+| File | What Lean checked |
+| --- | --- |
+| [SchwarzschildFirstIntegral.lean](SchwarzschildFirstIntegral.lean) | The first integral has derivative zero wherever the ODE and its nonzero-denominator hypotheses hold. |
+| [SchwarzschildParametric.lean](SchwarzschildParametric.lean) | For every real $C$, eight theorems establish the derivatives of $R$ and $S$, the radial ODE in the parameter $x$ where $x,R,R'$ are nonzero, the exact boundary error, and $S(x)-R(x)^2\to0$ as $x\to+\infty$. |
+
+The written proof uses invertibility of $R$ near infinity to turn the parametric identities into a solution $W(r)$. The inverse construction and uniqueness in the full exterior family are still to be formalized.
+
+The [repository check](../../.github/workflows/check-schwarzschild.yml) targets Lean 4.33.1 and the catalogue's pinned Mathlib commit. [GitHub recorded that the runner did not start](https://github.com/moussan/open-math-agents/actions/runs/46755643795). An exact-version kernel check is still pending.
