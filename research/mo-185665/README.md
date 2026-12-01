@@ -81,8 +81,47 @@ $$
 
 This agrees with equation (33) of Fromholz, Poisson and Will under $R=r_{\mathrm H}$ and $C=4BM^3$. In particular $W-r^2\to-M^2$, while $W/r^2\to1$. The leading relative condition accommodates an arbitrary positive Schwarzschild mass. The general real parameter $d$ above classifies the scalar ODE; a positive physical mass corresponds specifically to $d=-M^2$. [Harmonic-coordinate solution and normalization](https://arxiv.org/pdf/1308.0394#page=12)
 
+## How far does the exterior branch extend inward?
+
+For the positive-mass family, set $D=x^2-M^2$ with $x>M>0$. The same calculation applies to the algebraic family by setting $M=0$ and taking $x>0$. Starting from infinity, follow the branch with $r=R(x)>0$ and $R'(x)>0$. Its endpoint depends on the sign of $C$.
+
+| Case | Endpoint of the exterior branch | Behavior of $W$ |
+| --- | --- | --- |
+| $C>0$ | $r=0$ at the unique $x_0>M$ with $R(x_0)=0$ | $W(0^+)=C/(2x_0)>0$ and $W'(0^+)=0$ |
+| $C=0$ | $R=x$ reaches $r=M$ at the lower limit $x=M$ | $W=r^2-M^2$ exactly |
+| $C<0$ | $r_*=R(x_*)=-C/(2D(x_*))>0$ at the unique $x_*>M$ with $R'(x_*)=0$ | $W(r)=\sqrt{-2C(r-r_*)}+O(r-r_*)$ as $r\downarrow r_*$ |
+
+To see existence and uniqueness of the endpoints, integrate $R''=-C/D^2$ from infinity:
+
+$
+R'(x)=1+C\int_x^\infty\frac{ds}{(s^2-M^2)^2}.
+$
+
+The integral diverges as $x\downarrow M$. For $C>0$, $R'>1$ everywhere and $R$ runs from $-\infty$ to $+\infty$, as the logarithmic formula shows (or the rational formula for $M=0$). At its zero, $2xR'-2R=C/D$ gives the stated value of $W=DR'$. Also $W'=2r/R'$, so the term $W'/r$ has a finite limit $2/R'(x_0)$. The scalar function continues smoothly in a signed variable through zero, while a positive radial coordinate ends there.
+
+For $C<0$, $R'$ increases strictly from $-\infty$ to $1$. At its zero, $R''(x_*)=-C/D(x_*)^2>0$, so $R$ has a strict minimum. Since $S=DR'$ and $S'=2R$, Taylor expansion at $x_*$ gives
+
+$
+\lim_{r\downarrow r_*}\frac{W(r)^2}{r-r_*}
+=\frac{2[2r_*]^2}{R''(x_*)}=-2C.
+$
+
+The exterior branch has $W>0$. Its derivative $2r/R'$ diverges, ruling out a continuously differentiable extension in $r$ across the minimum.
+
+For $M>0$, the areal radius is $r_{\rm S}=x+M$. Both nonzero-$C$ endpoints occur strictly outside the Schwarzschild horizon $r_{\rm S}=2M$. The same geometry therefore presents three distinct limiting radii in harmonic coordinates as $C$ varies. For $M=0$, the algebraic formula instead gives $x_0=(C/6)^{1/3}$ for $C>0$ and $r_*=\tfrac32(-C/3)^{1/3}$ for $C<0$. [Coordinate transformation, equation (33)](https://arxiv.org/pdf/1308.0394#page=12)
+
+## An implicit formula for the algebraic branch
+
+When $d=0$, let $x$ be the largest real root of $F(X)=X^3-rX^2-C/6$ on the exterior interval above. Then $W=F'(x)=3x^2-2rx$. Indeed, $F(x)=0$ is the equation $r=R(x)$, and at an exterior root $F'(x)=x^2R'(x)>0$. For $C\ge0$ the exterior root is the largest one. For $C<0$ and $r>r_*$ the two positive roots bracket the minimum of $R$, and the larger root lies on the exterior branch. Elimination of $x$ gives an independent algebraic check:
+
+$
+12W^3-12r^2W^2-8Cr^3-9C^2=0.
+$
+
+The largest-root rule applies to $x$ and keeps the intended branch when using the polynomial in $W$.
+
 ## Verification
 
-Symbolic differentiation gives zero for the derivative of the first integral after substitution of the ODE. It also gives zero for the ODE residual on the algebraic and positive-mass logarithmic branches. The integral argument proves the converse and behavior at infinity for all real $d$.
+Symbolic differentiation gives zero for the derivative of the first integral after substitution of the ODE. It also gives zero for the ODE residual on the algebraic and positive-mass logarithmic branches. The integral argument proves the converse and behavior at infinity for all real $d$. Polynomial elimination and substitution each verify the implicit cubic. Symbolic evaluation also gives $-2C$ for the squared leading coefficient at the minimum.
 
-The companion [Lean draft](SchwarzschildFirstIntegral.lean) states the pointwise vanishing derivative of the first integral under the ODE hypotheses. Kernel verification is pending.
+The companion [Lean draft](SchwarzschildFirstIntegral.lean) states the pointwise vanishing derivative of the first integral under the ODE hypotheses. The [Lean check](../../.github/workflows/check-schwarzschild.yml) compiles this file against the catalogue's pinned Mathlib and prints the axiom dependencies. Kernel verification is pending until a run succeeds.
