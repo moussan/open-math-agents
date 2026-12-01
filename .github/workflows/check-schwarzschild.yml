@@ -1,0 +1,40 @@
+name: Check Schwarzschild first integral
+on:
+  push:
+    branches: [research/mo-185665-schwarzschild]
+    paths:
+      - research/mo-185665/SchwarzschildFirstIntegral.lean
+      - .github/workflows/check-schwarzschild.yml
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: research/mo-185665
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib
+          persist-credentials: false
+      - name: Install Elan and the project toolchain
+        working-directory: mathlib
+        run: |
+          curl --fail --silent --show-error --location https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/elan.tar.gz"
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP" elan-init
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lean --version
+      - name: Compile the first integral and print its axiom dependencies
+        working-directory: mathlib
+        run: |
+          lake exe cache get
+          cp ../research/mo-185665/SchwarzschildFirstIntegral.lean "$RUNNER_TEMP/Check.lean"
+          echo '#print axioms SchwarzschildODE.hasDerivAt_firstIntegral' >> "$RUNNER_TEMP/Check.lean"
+          lake env lean -DwarningAsError=true "$RUNNER_TEMP/Check.lean"
