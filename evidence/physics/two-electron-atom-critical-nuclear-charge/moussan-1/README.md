@@ -3,21 +3,21 @@
 For the [fixed nucleus Schrödinger problem](https://lefttosolve.com/physics/p/two-electron-atom-critical-nuclear-charge) in atomic units, I obtain
 
 $$
-0.91102822407725571151799648800277655026
+0.9110282240772557115180109994934627351047
 \le Z_c \le
-0.91102822407725571151828127987017023177.
+0.9110282240772557115182812790965924377008.
 $$
 
-The width is $2.8479186739368151\times10^{-22}$. Both ends move inward compared with [jaykobdetar's PR 261521](https://github.com/lefttosolve2/open-math-agents/pull/261521), whose printed interval has width $4.737512470\times10^{-22}$. The reduction is about 39.89%. The exact threshold remains open.
+The width is $2.702796031297025961\times10^{-22}$. This is **5.10% narrower** than the [first version of this submission](https://github.com/moussan/open-math-agents/tree/b6884ff122cae45fb3dcf40352a5ee89e6ff9536/evidence/physics/two-electron-atom-critical-nuclear-charge/moussan-1), whose width was $2.8479186739368151\times10^{-22}$. It is **42.95% narrower** than the $4.737512470\times10^{-22}$ interval in [jaykobdetar's PR 261521](https://github.com/lefttosolve2/open-math-agents/pull/261521). The exact threshold remains open.
 
-The main gain comes from resolving the residual near three-particle coalescence. A distinct trial improves the binding witness as well. Both start with the same 44 blocks (9,154 coefficients) from PR 261521. A correction that minimizes a spatially weighted residual need not minimize the energy. The program therefore forms two separate sums, with no cross terms between the corrections.
+The two trials start with a rounded version of the same 44 blocks (9,154 coefficients) from PR 261521. A correction that minimizes a spatially weighted residual need not minimize the energy. The program forms two sums with no cross terms between the corrections. Blocks in a correction can revisit rates in the common core. They are added to the core, including their full interference with it.
 
-| Trial | Part added to the common core | Purpose |
+| Trial | Correction after combining terms at equal rates within that correction | Purpose |
 | --- | --- | --- |
-| $\psi_-$ | 24 short-range blocks, 2,409 coefficients | Exclude binding for every positive charge at or below the left endpoint |
-| $\psi_+$ | 9 diffuse blocks and 24 independently fitted short-range blocks, 2,983 coefficients | Prove binding at the right endpoint |
+| $\psi_-$ | 69 blocks containing 5,385 coefficients | Exclude binding for every positive charge at or below the left endpoint |
+| $\psi_+$ | 60 blocks containing 4,590 coefficients | Prove binding at the right endpoint |
 
-Run `python3 -I run.py` with Python 3.12 and the standard library. The last line contains rational endpoints in decimal notation. The program also evaluates the uncorrected trial and checks strict improvement against both its computed bounds and the earlier printed values.
+Run `python3 -I run.py` with Python 3.12 and the standard library. The last line contains rational endpoints in decimal notation. The program also evaluates the uncorrected trial and checks strict improvement against both its computed bounds and the printed bounds in the first version of this PR.
 
 ## Attribution
 
@@ -64,7 +64,15 @@ We apply the left inequality to $\psi_-$ and the right inequality to $\psi_+$. O
 
 Introduce perimetric coordinates $x,y,w\ge0$ by $r=x+y$, $s=x+w$, $u=y+w$. They cover the full distance triangle with Jacobian of absolute value 2. Integration over rotations gives $8\pi^2rsu\,dr\,ds\,du$, by changing the cosine of the interparticle angle to $u$. In all three moments we omit the same positive factor $16\pi^2$.
 
-Every data block in `run.py` begins with four integers $a,b,c,D_0$. Its rates are $\alpha=a/1000,\ \beta=b/1000,\ \gamma=c/1000$, all positive. With the following signed integers $v_{ijk}$ it contributes
+Each trial data block in `run.py` begins with five decimal integers $a,b,c,D_0,p$. The fifth integer specifies the common factor $10^p$ in the coefficients. Its rates are $\alpha=a/1000,\ \beta=b/1000,\ \gamma=c/1000$, all positive. To keep the trial inspectable within the file size limit, each coefficient is one unsigned base-62 token. Read left to right with digits `0-9`, `A-Z`, `a-z` valued 0 through 61 in that order. For token value $m$ set
+$
+v_{ijk} = 10^p
+\begin{cases}
+m/2 & \text{if }m\text{ is even},\\
+-(m+1)/2 & \text{if }m\text{ is odd}.
+\end{cases}
+$
+Thus `0`, `1`, `2`, `A` represent $0,-1,1,5$ in units of $10^p$. The decoder in `coefficients` uses only integer multiplication, addition, parity and division. With those integers the block contributes
 
 $$
 e^{-\alpha x-\beta y-\gamma w}
@@ -124,7 +132,7 @@ $$
 
 After inversion or extraction of powers of two, each log argument $t$ lies in $[1,2]$. For $v=(t-1)/(t+1)\in[0,1/3]$, the code sums $2\sum_{m=1,3,\ldots,599}v^m/m$ with directed integer rounding on the $2^{-864}$ grid. The positive tail is at most $2v^{601}/(1-v^2)\le3v^{601}$. Negative factors reverse interval endpoints. All other integrations use exact rational arithmetic.
 
-At summation each block pair is rounded outwards to a multiple of $10^{-60}$ before the positive multiplicities are applied. For $\psi_-$ use $G_{hi}-\delta M_{lo}>0$ over $\delta N_{lo}-M_{hi}>0$ as an upper bound for the correction in the lower-bound denominator. For $\psi_+$ use $M_{hi}/N_{hi}$ if $M_{hi}<0$ and $M_{hi}/N_{lo}$ otherwise. On the $10^{-38}$ grid use the floor for the left endpoint and the floor plus one for the right, even in case of equality.
+At summation each block pair is rounded outwards to a multiple of $10^{-60}$ before the positive multiplicities are applied. For $\psi_-$ use $G_{hi}-\delta M_{lo}>0$ over $\delta N_{lo}-M_{hi}>0$ as an upper bound for the correction in the lower-bound denominator. For $\psi_+$ use $M_{hi}/N_{hi}$ if $M_{hi}<0$ and $M_{hi}/N_{lo}$ otherwise. On the $10^{-40}$ grid use the floor for the left endpoint and the floor plus one for the right, even in case of equality.
 
 The program checks the moments of $e^{-r-s}$, exchange symmetry, the mixed Green identity, the equal-rate pole formula and agreement between `energy_pair` and the full moment calculation on a test pair. The common core is integrated once. Each correction adds its core interactions and its own quadratic terms. `energy_pair` supplies just the first two moments for the upper calculation.
 
@@ -138,6 +146,18 @@ $$
 
 while maintaining $\delta N-M>0$. This expression is quadratic in the coefficients. I screened additional rates against the fixed core, then solved the coupled linear system for a correction on 24 sets of monomials. The first block uses rates $(40,340,340)$ through degree 13. Diagonal normalization and a small positive shift ($10^{-26}$ in normalized coordinates) stabilized the numerical solve.
 
-For the binding trial the objective is $M-(1-z/b_0)N$. The first nine added blocks have exponential factors $e^{-0.911r-(t/1000)s}$ and their exchanges. After fitting this diffuse part, I held it fixed and refit all 24 short-range blocks for the energy objective. The respective diagonal shifts were $10^{-28}$ and $10^{-24}$. Exact rates and degrees for both corrections appear in `RESIDUAL_CORRECTION` and `ENERGY_CORRECTION`.
+For the binding trial the objective is $M-(1-z/b_0)N$. The first nine added blocks have exponential factors $e^{-0.911r-(t/1000)s}$ and their exchanges. After fitting this diffuse part, I held it fixed and refit all 24 short-range blocks for the energy objective. The respective diagonal shifts were $10^{-28}$ and $10^{-24}$. These fits gave the first version of this PR.
 
-The numerical search only selects integers after conversion to the factorial convention above and rounding. Verification uses these integers directly and requires neither optimality nor an error estimate for the linear solves.
+### Further variational search and rounding
+
+The first correction left a residual on several length scales. For the new search I evaluated the quadratic form against groups of test monomials, then solved for all retained directions together. In detail, for the symmetric form $B$ obtained by polarizing an objective, write $\psi=\psi_{\rm old}+\sum_j c_j f_j$. After scaling the basis to have unit diagonal the system is
+$$
+\sum_j (B(f_i,f_j)+\lambda\delta_{ij}) c_j = - B(f_i,\psi_{\rm old}).
+$$
+For the lower endpoint I took 4,435 directions and $\lambda=10^{-27}$. These include lower-degree changes to 35 core blocks, ten additional groups of strongly unequal rates and a refit of the short-range terms. For the upper endpoint I took 2,767 directions and $\lambda=10^{-25}$, including the diffuse hydrogen channel. The numerical search used 256-bit GMP moment arithmetic and a diagonally normalized Cholesky solve with compensated dot products. After changing to the factorial convention I summed coefficients of identical monomials at equal rates within each correction.
+
+The trial sizes were reduced by rounding each block to an integer grid chosen for its scale. With rates $\alpha,\beta,\gamma$ as above, the search used the nearest integer to
+$$
+7+\log_{10}\left(\frac{\sqrt{\alpha\beta\gamma}}{(1/\alpha+1/\beta+1/\gamma)(1+\max(\alpha,\beta,\gamma))}\right)
+$$
+clamped to $[0,11]$ for $p$. This assigns a finer grid to diffuse terms. Each final $p$ and all integer coefficients are given explicitly. They define the exact witnesses in this revision, so the validation requires no estimates on the numerical optimizer or on the discarded digits. Both corrections are tested anew against the rounded common core.
