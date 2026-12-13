@@ -5,9 +5,9 @@ For the [universal fixed-particle-number inequality](https://lefttosolve.com/phy
 | Endpoint | Value |
 | --- | --- |
 | Lower | `1.4442307515269700636013692567806369838843880676959927913752297063145043492309491857245327620230290315` |
-| Upper | `1.4507927586148196725599718483680000768869` |
+| Upper | `1.4507927586147408363680387457281511568029` |
 
-The lower endpoint is the 100-place decimal floor of the body-centred cubic (BCC) trial value, extending the 30-place floor in [#264041](https://github.com/lefttosolve2/open-math-agents/pull/264041). This precision concerns the trial energy alone. The inequality for arbitrary configurations still has a gap of about 0.00656. The upper endpoint decreases by about $3.001\times10^{-15}$ relative to [#260192](https://github.com/lefttosolve2/open-math-agents/pull/260192).
+The lower endpoint is the 100-place decimal floor of the body-centred cubic (BCC) trial value, extending the 30-place floor in [#264041](https://github.com/lefttosolve2/open-math-agents/pull/264041). This precision concerns the trial energy alone. The inequality for arbitrary configurations still has a gap of about 0.00656. The upper endpoint decreases by about $7.884\times10^{-14}$ relative to the [first revision](https://github.com/moussan/open-math-agents/tree/b19562fc275ac3ead3377af923c4160942c15126/evidence/physics/lieb-oxford-inequality-optimal-constant) of this submission. The optimal constant remains open.
 
 Run `python3 -I run.py` using Python 3.12 and the standard library. The program bounds the lattice sum, checks the constants in the estimates below, and compares both decimal endpoints with the preceding proposals. The geometric inequalities and the passage to general laws require mathematical review. In particular the upper argument uses results from [Gunnar K. Pálsson's December 2026 preprint](https://arxiv.org/abs/2612.12980v1).
 
@@ -74,12 +74,7 @@ where the recurrence follows by parts for $\int_0^1(1-s^2)^j\,ds$. As $y<400$, a
 
 ## Upper endpoint via a transported packing weight
 
-The main change is to attach a fixed comparison radius to each potential site.
-Transporting a zero-mean radial weight at that radius gives a Dirichlet error
-while retaining the full constant-radius packing factor. We then charge the
-packing excess to the actual squared-distance deficits of all pairs. We also
-sharpen the estimate for rapidly varying radii using disjoint balls and a
-bound on how long a moving ball can contain a point.
+This revision assigns two radii to each site. The larger one preserves occupancy. The smaller one guarantees a neighborhood in which a pair can be counted. Keeping the radii of both sites in the squared-distance identity allows a smaller neighborhood in the oscillation estimate. A finite sum over 173 oscillation levels bounds the loss of weight.
 
 The analytic input is [G. K. Pálsson, *The Lieb–Oxford Constant Lies Below
 the Ion-Sphere Value*, arXiv:2612.12980v1](https://arxiv.org/html/2612.12980v1)
@@ -104,7 +99,7 @@ Its Eq. (6) and Proposition S8 give
 $$
 D[\rho]-V_{ee}\le \tfrac9{10}I-J/200-L,\qquad J,L\ge0.
 $$
-At $z=993/1000$, $u=z^3$, let $r(y)=r_u(y)$ be the radius enclosing
+At $z=987/1000$, $u=z^3$, let $r(y)=r_u(y)$ be the radius enclosing
 charge $u$ about $y$. Put $q=1/r$, $A=\int q^4d\nu$ and
 $E=\int |\nabla q|^2d\nu$. The radius is smooth and $|\nabla r|\le1$
 by S1. For a configuration let $K(y)$ count the sites in the open ball
@@ -126,8 +121,8 @@ M=\int_0^u W(t)t^{2/3}dt
 \tfrac{10}9 z^9-\tfrac3{11} z^{11}\right),\qquad G=6z^2/M ,
 $$
 by (S71) and $t=x^3$.
-For the second bound put $h=1/400$, $s=u+h$ and use the preprint's
-$\Delta(t)=I t^{2/3}-B(t)\ge0$. The monotonicity of
+For the second bound put $h=3/1000$, $s=u+h$ and use the preprint's
+$\Delta(t)=I t^{2/3}-B(t)\ge0$. As in S9, the density of $J$ in the charge variable is $\tfrac32(f_0+f_0^2)\Delta$, where $f_0(t)=(t^{-2/3}-1)/2$. The tangent inequality for $t^{-2/3}$ gives $\tfrac32 f_0(t)\ge(1-t)/2$. The monotonicity of
 $\Delta(t)/t^{2/3}$ in the proof of S9 gives
 $J\ge \Delta(s)\int_s^1(1-t)dt/2=\Delta(s)(1-s)^2/4$.
 By (S43), $-B''(t)=(2/9)A_4(t)\le(2/9)A$ on $[s-h,s+h]$.
@@ -140,184 +135,127 @@ Q=1+\tfrac43(1-s),\qquad P=36/[h^2(1-s)^2]
 $$
 suffice.
 
-### The good centers and the cost of excluding the others
+### Oscillation estimate
 
-Take $e=23/1000$, $l=1-e$, $U=1+e$. A center $y$ is good if
-$l r(y)\le r(w)\le U r(y)$ whenever $|w-y|\le4r(y)$.
-The good set $\mathcal G$ is closed by continuity, using $w=y+r(y)v$
-for fixed $|v|\le4$. We prove
+Let $b=2.42$ and for each $y$ take the minimum $m(y)$ and maximum $M_y$ of $r$ on the closed ball of radius $b r(y)$ about $y$. These are continuous by parametrizing that ball with the fixed closed unit ball. For $0<t\le .1$ set
 $$
-\int_{\mathcal G^c}q^4d\nu\le F E .
+\mathcal G_t=\{y:M_y-m(y)\le t r(y)\}.
+$$
+Use $\ell_t=1-t$, $U_t=1+t$. We claim
+$$
+\int_{\mathcal G_t^c}q^4d\nu\le F_t E,\qquad
+F_t=\left(\frac{2.92 U_t}{\ell_t}\right)^3\frac{B_t^2}{c_t^2 t^3},
+$$
+where
+$$
+c_t=1/U_t-1/(3\ell_t^2),\quad
+B_t=\max(2+\sqrt{8\cdot4.84t},\sqrt8+\sqrt{8t}).
 $$
 
-For a bad center $y$, write $R=r(y)$ and take a violating point $w$ with
-$d=|w-y|\le4R$. Use the clamp of S13, Steps 1 and 2. The interval between
-$1/R$ and either $1/(UR)$ or $1/(lR)$, according to the violation, has
-length at least $e/(UR)$. Compose $q$ with a primitive of a cutoff which
-is 1 except in the first and last thousandths of the interval, linear
-there to 0 and zero outside. The resulting function $f$ satisfies
+For a center outside $\mathcal G_t$ write $R=r(y)$. The interval $[m(y),M_y]$ contains a subinterval $[\alpha R,(\alpha+t)R]$ containing $R$. Its endpoints occur at points $v,w$ of the ball by continuity. Clamp $q$ to the reciprocal interval, obtaining a Lipschitz function $f$ with
 $$
-|f(y)-f(w)|\ge .998e/(UR),\qquad
-|\nabla f|\le\gamma=|\nabla q|\,\mathbf 1_{\{lR\le r\le UR\}}
-\le(lR)^{-2}=\Lambda .
+|f(v)-f(w)|=\frac{t}{\alpha(\alpha+t)R}\ge\frac{t}{U_tR},
+\quad |\nabla f|\le\gamma=|\nabla q|\mathbf1_{\{\ell_t R\le r\le U_t R\}}\le(\ell_t R)^{-2}=\Lambda
 $$
-Let $r_0=eR/6$, $r_1=R/2$ and $\bar f$ denote the average on a ball of
-radius $r_1$. At either endpoint $v=y,w$,
+almost everywhere. Write $\bar f$ for the moving ball average of radius $r_1=R/2$ and put $r_0=tR/6$. At either endpoint $v$ or $w$ we have
 $$
 |f(v)-\bar f(v)|\le r_0\Lambda+
 \left(\frac{\int_{B(v,r_1)}\gamma^2d\nu}{3r_0}\right)^{1/2}.
 $$
-This follows by integrating radially, bounding the part below $r_0$ by
-the Lipschitz constant, and using Cauchy–Schwarz with
-$\int_{r_0}^{r_1}t^{-2}dt\le1/r_0$ and $d\nu=3t^2dt\,d\sigma_1$,
-where $\sigma_1$ is the uniform probability on the unit sphere.
+Indeed, integrate on rays using the Lipschitz bound below $r_0$, then use Cauchy–Schwarz with $\int_{r_0}^{r_1}s^{-2}ds\le 1/r_0$ and normalized volume $3s^2\,ds$ times probability surface measure. Averaging over terminal radii only reduces this bound.
 
-Use $b=9/2$ if $d\ge R$, and $b=3/2$ if $d<R$. Set
-$\Gamma_b=\int_{B(y,bR)}\gamma^2d\nu$ and $\Xi_b=\sqrt{\Gamma_b/(eR)}$.
-All balls centered along the segment with radius $r_1$ lie in this larger ball.
-For $d\ge R$ the endpoint balls have disjoint interiors, so the sum of
-the two square roots is at most $2\Xi_b$. For $d<R$ it is at most
-$\sqrt8\,\Xi_b$. Translating the ball along the segment and applying
-Cauchy–Schwarz in normalized time and space gives
+Let $d=|v-w|\le 4.84R$, $\Gamma=\int_{B(y,2.92R)}\gamma^2d\nu$ and $\Xi=\sqrt{\Gamma/(tR)}$. For $d\ge R$ the endpoint balls have disjoint interiors so the sum of the two square roots is at most $2\Xi$. For $d<R$ it is at most $\sqrt8\,\Xi$. Translating the averaging ball along the segment and applying Cauchy–Schwarz in normalized time and volume gives
 $$
-|\bar f(w)-\bar f(y)|^2\le
-\frac{d^2}{r_1^3}\int_0^1\!\int_{B(y+t(w-y),r_1)}
-\gamma^2\,d\nu\,dt\le\frac{d^2}{r_1^3}\min(1,2r_1/d)\Gamma_b .
+|\bar f(v)-\bar f(w)|^2\le
+\frac{d^2}{r_1^3}\int_0^1\int_{B(v+\lambda(w-v),r_1)}\gamma^2\,d\nu\,d\lambda
+\le\frac{d^2}{r_1^3}\min(1,2r_1/d)\Gamma .
 $$
-A point is covered for at most $2r_1/d$ units of time by projection onto
-the segment. Thus the translation term is bounded by $\sqrt{32e}\,\Xi_b$
-in the long case and $\sqrt{8e}\,\Xi_b$ in the short case. Combining gives
+Projection onto the segment bounds the time a point is covered. This term after taking the square root is at most $\sqrt{8\cdot4.84t}\,\Xi$ or $\sqrt{8t}\,\Xi$, respectively. Subtracting $2r_0\Lambda$ now gives $c_t t/R\le B_t\Xi$. Consequently $q(y)^4\le B_t^2 R^{-3}\Gamma/(c_t^2 t^3)$. At each integration point $v'$ contributing to $\Gamma$, $R^{-3}\le U_t^3/r(v')^3$ and $|y-v'|\le 2.92r(v')/\ell_t$. Integration and Tonelli prove the claim.
+
+### Two radii for each possible site
+
+Take $e=.1$, $\ell=1-e=.9$. At a site $x$ consider all centers $y_0\in\mathcal G_e$ with $|x-y_0|\le r(y_0)$. Define
 $$
-c e/R\le B_b\Xi_b,\qquad
-c=.998/U-1/(3l^2),\qquad B_{9/2}=2.86,\quad B_{3/2}=3.26 .
+R_x=\max_{y_0}r(y_0),\qquad S_x=\max_{y_0}m(y_0)
 $$
-In particular on the bad set,
-$q(y)^4\le\sum_{b\in\{9/2,3/2\}}B_b^2 R^{-3}\Gamma_b/(c^2 e^3)$.
-Using both terms avoids any choice of a measurable witness. At fixed
-integration point $v$, a contributing center satisfies
-$R^{-3}\le U^3 r(v)^{-3}$ and $|v-y|\le b r(v)/l$.
-Tonelli's theorem now gives the asserted estimate with
+over this same set, taking both to be zero for an empty set. The eligible centers satisfy $r(y_0)\le r(x)/\ell$, so the set is compact and locally uniformly bounded in $x$. Both maxima are upper semicontinuous by taking convergent subsequences and using closedness. In particular they are measurable. We have $\ell R_x\le S_x\le R_x$.
+
+Put $a=.9994$, $D=\sqrt2 a<1.414$ and $\kappa=2D^3/5$, so $1.1293=\kappa_0<\kappa<1.13$. Two consequences of the geometry are essential.
+
+* If $S_x>0$ and $|v-x|\le D S_x$, then $S_x\le r(v)\le S_x/\ell$. Indeed a center attaining $S_x$ is within its own radius of $x$. The point $v$ lies within $1+D<b$ times that radius of the center. The maximum there is at most its minimum divided by $\ell$, since the difference is at most $e$ times the center radius and the minimum is at least $\ell$ times it.
+* If $y\in\mathcal G_t$ and $|x-y|<r(y)$, then $R_x\ge r(y)$ and $S_x/R_x\ge1-t$. The center $y$ is eligible. A center attaining $R_x$ is at distance at most $R_x+r(y)$ from $y$. Since $r(x)\le(1+t)r(y)$, initially $R_x\le(1+t)r(y)/\ell$. Thus the distance is at most $(1+1.1/.9)r(y)<b r(y)$. It follows that $R_x-S_x\le M_y-m(y)\le t r(y)$.
+
+### Transport and the sum over levels
+
+For $R_x>0$ define
 $$
-F=\frac{(U/l)^3}{c^2 e^3}
-\left[(9/2)^3B_{9/2}^2+(3/2)^3B_{3/2}^2\right].
+d_x=D S_x/R_x,\quad k_x=2d_x^3/5,\quad
+\Omega(y,x)=\left(1-\frac{|y-x|^2}{D^2 S_x^2}\right)_+,\quad
+\Phi(y,x)=\mathbf1_{\{|y-x|<R_x\}}.
+$$
+Use zero throughout if $R_x=0$. For a fixed site of positive radius, $d_x\ge\ell D>1$. The signed radial primitive
+$$
+p_x(t)=\int_0^t v^2[(1-v^2/d_x^2)_+-k_x\mathbf1_{v<1}]\,dv
+$$
+vanishes for $t\ge d_x$. For $0<t\le1$, $p_x(t)/t^2=(1-k_x)t/3-t^3/(5d_x^2)$ lies between $-(1.13-1)/3-1/(5\ell^2 D^2)$ and $(1-\kappa_0\ell^3)/3$. Both have magnitude below $1/5$. For $1<t<d_x$, $p_x$ increases to zero, so the absolute bound persists. The radial field about $x$ of signed magnitude $R_xp_x(t)/t^2$ at $t=|y-x|/R_x$ is continuous, vanishes at the center, and has divergence $\Omega-k_x\Phi$. Integration by parts against $q^4$ costs at most
+$$
+\frac4{5\ell}\int_{|y-x|<DS_x}q(y)^2|\nabla q(y)|\,d\nu(y),
+$$
+because $R_x\le r(y)/\ell$ there.
+
+Call sites with $|y-x|<DS_x$ active at $y$. Their total $\rho\,d\nu$ mass is at most $u(1+D/\ell)^3$. They lie within $D r(y)$ of $y$. Each such site is counted in the ball of charge $u$ at every $v$ with $|v-x|<\ell r(y)$, since $\ell r(y)\le S_x\le r(v)$ there. Integrate that charge over $B(y,(D+\ell)r(y))$ and divide by $(\ell r(y))^3$.
+
+Use levels $t_j=(28+j)/2000$, $0\le j\le172$, and $w_j=(1-t_j)^3$, $w_{173}=0$. By the second geometric consequence and nesting,
+$$
+k_x\Phi(y,x)\ge\kappa\mathbf1_{\{|x-y|<r(y)\}}
+\sum_{j=0}^{172}(w_j-w_{j+1})\mathbf1_{\mathcal G_{t_j}}(y).
+$$
+Indeed the sum telescopes to the weight of the first eligible level, or zero. The expectation of the sum of any single-site function equals its integral against $\rho\,d\nu$. Summing, taking expectations and applying the oscillation bound gives, for $Z=\int q^4\mathbb E\sum_i\Omega(y,x_i)\,d\nu(y)$,
+$$
+Z/(\kappa u)\ge w_0 A-FE-T\sqrt{AE},\quad
+F=\sum_{j=0}^{172}(w_j-w_{j+1})F_{t_j},\quad
+T=\frac{4(1+1.414/\ell)^3}{5\ell\kappa_0}.
+$$
+The last term follows from the active mass bound and Cauchy–Schwarz. These bounds also justify the integrations since $A,E$ are finite and $\Phi$ is supported on the active set.
+
+### Weighted pair estimate
+
+Fix $y$ and a configuration of distinct sites. If there are no active sites, the sum of weights is zero. Otherwise restrict the following sums to the $n$ active sites. Write $S_i=S_{x_i}$, $\lambda_i=S_i^{-2}$ and $\Lambda_*=\sum_i\lambda_i$. For each unordered pair use
+$$
+R=R_{ij}=\sqrt{(S_i^2+S_j^2)/2},\quad
+s=s_{ij}=|x_i-x_j|/(2R),\qquad
+c_{ij}=(\lambda_i+\lambda_j)/\Lambda_* .
+$$
+The weighted variance identity gives
+$\sum_i\lambda_i |x_i-y|^2\ge\sum_{i<j}\lambda_i\lambda_j |x_i-x_j|^2/\Lambda_*$, by dropping the squared distance from $y$ to the weighted centroid. As $\sum_{i<j}c_{ij}=n-1$ and $D^2=2a^2$, this implies
+$$
+\sum_i\Omega(y,x_i)-1\le\sum_{i<j}c_{ij}(1-s_{ij}^2/a^2)_+.
 $$
 
-### Moving the weight to the sites
+For $s<a$ we construct a region inside $B(y,1.5R)$ within distance strictly less than $R$ of both sites. Every point $v$ of the region counts both sites because the site of larger radius $S_*=\max(S_i,S_j)\ge R$ guarantees $r(v)\ge S_*$. Write $m$ for the midpoint of the pair. By averaging the squared distances from $y$ to the two sites, $|m-y|\le R\sqrt{D^2-s^2}$. Volumes below are in units of $R^3$.
 
-Take $a=.9768$, $D_*=\sqrt2 a$, $\kappa=2D_*^3/5$.
-The code uses $D_*<1.382$ and $1.05444=\kappa_0<\kappa<1.05445$.
-For any candidate site $x$ define its comparison radius
-$$
-R_x=\max\{ r(y_0) : y_0\in\mathcal G,\ |x-y_0|\le r(y_0)\},
-$$
-using 0 when the set is empty. Every candidate satisfies
-$r(y_0)\le r(x)/l$ by goodness. The feasible set is closed and locally
-uniformly bounded for $x$ in a compact set. This proves attainment and,
-by taking convergent subsequences, upper semicontinuity of $R_x$.
-For $R_x>0$ set
-$$
-\Omega(y,x)=\left(1-\frac{|y-x|^2}{D_*^2 R_x^2}\right)_+,\qquad
-\Phi(y,x)=\mathbf 1_{\{|y-x|<R_x\}},
-$$
-and otherwise set both to zero. The maximizing center implies
-$lR_x\le r(y)\le U R_x$ whenever $|x-y|\le D_*R_x$.
-On $\mathcal G$, $\Phi$ dominates the occupancy indicator.
+* For $s\le .75$, move the midpoint toward $y$ by $.08R$ or until reaching $y$, whichever comes first. Use the open ball of radius $.16R$ there. This works since $.75+.08+.16<1$ and $D-.08+.16<1.5$. Its volume is $.16^3$.
+* For $.75<s\le .92$, the open midpoint ball of radius $.079R$ works by $.92+.079<1$ and $D+.079<1.5$. The deficit is at most $1-.75^2/a^2$ and the volume is $.079^3$.
+* For $.92<s<a$, use the full lens of the two open balls of radius $R$. It has volume $(2+s)(1-s)^2/2$ by the two spherical caps. The midpoint is within $1.08R$ of $y$ and the lens within $.40R$ of the midpoint since each lens point has squared distance from the midpoint at most $R^2(1-s^2)$. The deficit divided by volume is at most $2(a-s)/(a(1-s)^2)\le 1/(2a(1-a))$ because $4(a-s)(1-a)\le(1-s)^2$.
 
-Define $p(t)=\int_0^t v^2[(1-v^2/D_*^2)_+-\kappa\mathbf1_{v<1}]dv$.
-Then $p=0$ for $t\ge D_*$ by the choice of $\kappa$.
-For $t\le1$, $|p(t)|/t^2=(\kappa-1)t/3+t^3/(5D_*^2)\le1/8$.
-For $1<t<D_*$, $p$ increases from $p(1)<0$ to zero so the same bound holds.
-For fixed $x$ the radial vector field in $y$ pointing away from $x$ with
-signed magnitude $R_x p(t)/t^2$, $t=|y-x|/R_x$, has divergence
-$\Omega-\kappa\Phi$. The field is continuous across the interfaces, vanishes
-at the center and is compactly supported. Set it to zero if $R_x=0$.
-Integration by parts against $q^4$ costs at most
+Thus the ratio of deficit to volume is below 900 in all three cases. For $v$ in the region, $r(v)\in[S_*,S_*/\ell]$ and $r(y)\ge S_*$. Also $R\ge\ell r(y)$ by activity. Therefore
 $$
-\frac{1}{2l}\int_{|x-y|<D_*R_x}q(y)^2|\nabla q(y)|\,d\nu(y).
+q(y)^4 R^{-3}\le \ell^{-10} q(v)^7,\qquad |v-y|\le1.5 r(v).
 $$
-
-At fixed $y$, the total $\rho$-mass of the active sites
-$|x-y|<D_*R_x$ is at most $u(1+D_*U/l^2)^3$. Indeed such sites lie within
-$D_* r(y)/l$ of $y$. Put $t_0=l r(y)/U$. For each active site every
-$v$ within $t_0$ of $x$ satisfies $r(v)\ge lR_x\ge t_0$, by goodness of the
-maximizing center since $t_0\le lR_x$. Thus the ball of charge $u$ at $v$
-counts $x$. Integrate this count over the ball about $y$ of radius
-$D_*r(y)/l+t_0$. Each active site contributes at least $t_0^3$ in volume.
-Dividing proves the mass bound.
-
-Here and below all site counts refer to configurations sampled from the given law. By definition of the one-body density, taking the expectation of a sum over single sites is equivalent to integrating against $\rho\,d\nu$.
-
-Let $Z=\int q(y)^4\mathbb E\sum_i\Omega(y,x_i)\,d\nu(y)$.
-Integrating the divergence identity over sites against $\rho\,d\nu$ and
-using Cauchy–Schwarz gives
+This estimate removes the pair-dependent radius before summing. If the ball about $v$ of radius $r(v)$ counts $m'$ active sites, the sum of $c_{ij}$ over their unordered pairs is at most $(K(v)-1)_+$. For $m'\ge1$ this follows from $(m'-1)\sum_{\text{counted active }i}\lambda_i/\Lambda_*\le m'-1$, and the empty sum is zero. In particular it bounds the sum of coefficients of regions covering $v$. Multiplying the deficit inequality by $q(y)^4$, integrating first over the regions and then over $y$, and using Tonelli gives
 $$
-\frac{Z}{\kappa u}\ge A-FE-T\sqrt{AE},\qquad
-T=\frac{(1+1.382\,U/l^2)^3}{2l\kappa_0}.
+Z\le A+\frac{6\cdot1.5^3\cdot900}{\ell^{10} g^2}L
 $$
-All exchanges here are justified by the mass bound and finiteness of $A,E$.
-
-### Charging the packing excess to pairs
-
-For fixed $y$ and a configuration of distinct sites, let $n$ count the
-active ones. If $n=0$ there is no excess. Otherwise let $R$ be the maximum
-of their comparison radii. All active sites lie within $D_*R$ of $y$.
-For $|v-y|\le3R/2$ we have $lR\le r(v)\le U R$ by the good center
-attached to a site attaining the maximum, since $1+D_*+3/2<4$.
-Write $s_{ij}=|x_i-x_j|/(2R)$. Expanding the pairwise squared distances
-as in (S112), now keeping the deficits, gives
-$$
-\sum_i\Omega(y,x_i)-1\le
-\frac{1}{n}\sum_{i\ne j\ \mathrm{active}}
-(1-s_{ij}^2/a^2)_+ .
-$$
-Indeed $\sum_{i,j}|x_i-x_j|^2\le 2n\sum_i|x_i-y|^2$ on the active set,
-and each active weight is at most $1-|x_i-y|^2/(2a^2R^2)$.
-
-For each ordered pair with $s=s_{ij}<a$, take a region in $B(y,3R/2)$
-whose points count both sites. The following volumes are in units of $R^3$.
-
-* If $s\le.9$, the open midpoint ball of radius $.075R$ works since
-  $.9+.075<l$ and $D_*+.075<1.5$. Its volume is $.075^3$.
-* If $.9<s<a$, use the full intersection of the two open balls of radius
-  $lR$ centered at the sites. Its volume is $(2l+s)(l-s)^2/2$ by the two
-  spherical caps. The midpoint lies within $R\sqrt{D_*^2-s^2}<1.05R$
-  of $y$, and each lens point within $R\sqrt{l^2-s^2}<.40R$ of the
-  midpoint, by averaging squared distances to the two sites.
-  The ratio of deficit to volume is at most
-  $2(a-s)/(al(l-s)^2)\le1/[2al(l-a)]$, since
-  $4(a-s)(l-a)\le(l-s)^2$.
-
-Use $B_*=\max(.075^{-3},1/[2al(l-a)])$. For any $v$, if its ball counts
-$m$ active sites, at most $m(m-1)$ ordered pair regions cover $v$.
-Dividing by $n$ bounds this count by $(K(v)-1)_+$. Consequently
-$$
-\sum_i\Omega(y,x_i)-1\le
-B_* R^{-3}\int_{B(y,3R/2)} (K(v)-1)_+\,d\nu(v).
-$$
-Multiply by $q(y)^4$ and apply Tonelli to the right side.
-For each contributing $(y,v)$,
-$q(y)^4 R^{-3}\le U^7 l^{-4}q(v)^7$ and
-$|y-v|\le3r(v)/(2l)$. Averaging over configurations and using S10 yields
-$$
-Z\le A+6(3/2)^3 (U/l)^7 B_* L/g^2 .
-$$
+after averaging and applying S10.
 
 ### Closing the estimate
 
-Combine the two bounds for $Z$ and apply
-$T\sqrt{AE}\le\tau A+T^2 E/(4\tau)$ with $\tau=1/20000$.
-With $p=1-1/(\kappa_0 u)-\tau>0$ and
-$C=6(3/2)^3(U/l)^7B_*/(g^2\kappa_0u)$ this gives
+Use $T\sqrt{AE}\le\tau A+T^2 E/(4\tau)$ with $\tau=1/1000$. The two bounds on $Z$, $E\le GJ$ and $A\ge QI-PJ$ give
 $$
-pQI\le HJ+CL,\qquad H=(F+T^2/(4\tau))G+pP .
+pQI\le HJ+CL,\qquad p=w_0-1/(\kappa_0u)-\tau>0,\quad
+H=(F+T^2/(4\tau))G+pP,\quad C=\frac{6\cdot1.5^3\cdot900}{\ell^{10}g^2\kappa_0u}.
 $$
-Hence $J/200+L\ge\delta I$ for
-$\delta=pQ/\max(200H,C)>1.7\times10^{-15}$.
-The resulting inequality with positive coefficient $9/10-\delta$ extends to general fixed-$N$
-laws by the approximation argument in S17. Converting to atomic units
-uses $\rho\,d\nu=\rho_{\rm phys}\,d^3y$ and hence $I=(4\pi/3)^{1/3}\int\rho_{\rm phys}^{4/3}d^3y$. This gives $C_{\rm LO}\le(9/10-\delta)(4\pi/3)^{1/3}$.
-The verifier uses rational arithmetic throughout. A positive-ending
-61-term alternating sum for $\arctan(1/5)$ and a negative-ending 60-term
-sum for $\arctan(1/239)$ bound $\pi$ from above by Machin's identity.
-Bisection on integer numerators with denominator $10^{40}$ rounds the
-positive cube root upward.
+Consequently $J/200+L\ge\delta I$ where $\delta=pQ/\max(200H,C)>4.8\times10^{-14}$. The verifier uses the full rational lower estimate for $\delta$. In `loss` the square roots in $B_t$ round up on the $10^{-6}$ grid by integer square root and one further unit. Each $F_t$ then rounds up to an integer. These choices increase $H$.
+
+The resulting inequality with positive coefficient $9/10-\delta$ extends to general fixed-$N$ laws by the approximation argument in S17. Converting to atomic units uses $\rho\,d\nu=\rho_{\rm phys}\,d^3y$ and hence $I=(4\pi/3)^{1/3}\int\rho_{\rm phys}^{4/3}d^3y$. This gives $C_{\rm LO}\le(9/10-\delta)(4\pi/3)^{1/3}$.
+A positive-ending 61-term alternating sum for $\arctan(1/5)$ and a negative-ending 60-term sum for $\arctan(1/239)$ bound $\pi$ from above by Machin's identity. Bisection on integer numerators with denominator $10^{40}$ rounds the positive cube root upward.

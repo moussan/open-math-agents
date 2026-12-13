@@ -103,58 +103,78 @@ def _lo_pi_upper():
     return 16*partial(5, 61) - 4*partial(239, 60)
 
 
+def root_up(x):
+    """Rational upper square root for the oscillation estimate."""
+    scale = 10**6
+    k = isqrt((x * scale**2) // 1) + 1
+    assert Q(k, scale)**2 >= x
+    return Q(k, scale)
+
+
+def loss(t):
+    # The good set uses the full oscillation on a ball of radius 2.42 R.
+    # The two endpoints may be as far apart as 4.84 R.
+    b = Q(292, 100)
+    lo, hi = 1-t, 1+t
+    long = 2 + root_up(8 * Q(484, 100) * t)
+    short = root_up(Q(8)) + root_up(8*t)
+    c = 1/hi - 1/(3*lo**2)
+    assert c > 0 and 0 < t <= Q(1, 10)
+    f = (b*hi/lo)**3 * max(long, short)**2 / (c**2 * t**3)
+    return f // 1 + 1
+
+
 def _lo_gap():
-    # Site-dependent radii and a zero-mean radial transport.
-    e, a = Q(23, 1000), Q(9768, 10000)
-    lo, hi = 1-e, 1+e
-    z = Q(993, 1000)
+    z = Q(987, 1000)
     u = z**3
     assert Q(39, 40)**3 <= u <= Q(993, 1000)**3
-    D2 = 2*a*a
-    D = Q(1382, 1000)                       # upper bound on sqrt(D2)
-    k0, k1 = Q(105444, 100000), Q(105445, 100000)
-    assert 1 < D2 < D**2 and 1 + D + Q(3, 2) < 4
-    assert 1 < k0 and k0*k0 < Q(4, 25)*D2**3 < k1*k1
-    assert (k1-1)/3 + 1/(5*D2) < Q(1, 8)
-    transport = (1 + D*hi/lo**2)**3 / (2*lo*k0)
+    a, lo = Q(9994, 10000), Q(9, 10)
+    D2, D = 2*a*a, Q(1414, 1000)
+    k0, k1 = Q(11293, 10000), Q(113, 100)
+    assert D2 < D**2 and D2*lo**2 > 1
+    assert 1+D < Q(242, 100) and 1 + (2-lo)/lo < Q(242, 100)
+    assert k0**2 < Q(4, 25)*D2**3 < k1**2
+    flux = Q(1, 5)
+    assert (1-k0*lo**3)/3 < flux
+    assert (k1-1)/3 + 1/(5*lo**2*D2) < flux
+    transport = 4*flux*(1 + D/lo)**3 / (lo*k0)
 
-    # Pair deficits. Short pairs use a ball, longer pairs the true lens.
-    cut, ball = Q(9, 10), Q(3, 40)
-    assert 0 < cut < a < lo and ball+cut < lo
-    assert D + ball < Q(3, 2)
-    assert D2-cut**2 < Q(105, 100)**2
-    assert lo**2-cut**2 < Q(40, 100)**2
-    assert Q(105, 100)+Q(40, 100) < Q(3, 2)
-    ratio = max(1/ball**3, 1/(2*a*lo*(lo-a)))
+    # Use both site radii in the pair distance threshold.
+    cut1, cut2 = Q(3, 4), Q(92, 100)
+    ball1, shift, ball2 = Q(16, 100), Q(8, 100), Q(79, 1000)
+    assert 0 < cut1 < cut2 < a < 1
+    assert cut1 + shift + ball1 < 1 and D-shift+ball1 < Q(3, 2)
+    assert cut2 + ball2 < 1 and D+ball2 < Q(3, 2)
+    assert D2-cut2**2 < Q(108, 100)**2
+    assert 1-cut2**2 < Q(40, 100)**2
+    assert Q(108, 100)+Q(40, 100) < Q(3, 2)
+    assert max(1/ball1**3, (1-cut1**2/a**2)/ball2**3, 1/(2*a*(1-a))) < 900
     g = (1-z)**2*(2+z)/2
-    overlap = 6*Q(3, 2)**3*(hi/lo)**7*ratio/(g*g*k0*u)
+    overlap = 6*Q(3, 2)**3*900/(lo**10*g*g*k0*u)
 
-    # Clamp, disjoint endpoint balls and path multiplicity.
-    long, short = Q(286, 100), Q(326, 100)
-    assert long > 2 and (long-2)**2 >= 32*e
-    assert Q(283, 100)**2 > 8
-    assert short > Q(283, 100) and (short-Q(283, 100))**2 >= 8*e
-    remaining = Q(499, 500)/hi - 1/(3*lo**2)
-    assert remaining > 0
-    variation = ((hi/lo)**3 * (Q(9, 2)**3*long**2 + Q(3, 2)**3*short**2)
-                 / (remaining**2 * e**3))
+    # Charge the loss of packing weight at each oscillation level.
+    levels = [Q(j, 2000) for j in range(28, 201)]
+    assert levels[-1] == 1-lo
+    variation = lo**3 * loss(levels[-1])
+    for t, v in zip(levels, levels[1:]):
+        variation += ((1-t)**3-(1-v)**3)*loss(t)
 
     # Single-charge comparison from S4--S6 and a second difference of B.
     M = Q(9, 20)*(Q(8, 6)*z**6 - Q(15, 7)*z**7 +
                   Q(10, 9)*z**9 - Q(3, 11)*z**11)
     assert M > 0
     grad = 6*z*z/M
-    h = Q(1, 400)
+    h = Q(3, 1000)
     s = u+h
     assert u > 0 and s+h < 1
     curvature = 1+Q(4, 3)*(1-s)
     penalty = 36/(h*h*(1-s)**2)
-    tau = Q(1, 20000)
-    p = 1-1/(k0*u)-tau
+    tau = Q(1, 1000)
+    p = (1-levels[0])**3-1/(k0*u)-tau
     assert p > 0
     j_cost = (variation + transport**2/(4*tau))*grad + p*penalty
     delta = p*curvature / max(200*j_cost, overlap)
-    assert Q(17, 10**16) < delta < Q(9, 10)
+    assert Q(48, 10**15) < delta < Q(9, 10)
     return delta
 
 
@@ -172,7 +192,7 @@ def upper():
             low = mid
     result = Q(high, scale)
     assert result**3 >= value
-    assert result < Q('1.4507927586148226734825734871064764000620')
+    assert result < Q('1.4507927586148196725599718483680000768869')
     return result
 
 
