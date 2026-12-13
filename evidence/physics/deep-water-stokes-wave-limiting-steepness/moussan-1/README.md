@@ -4,22 +4,20 @@ For the periodic deep-water wave with a $120^\circ$ crest, the two
 endpoints below enclose the ratio of crest-to-trough height to wavelength.
 
 ~~~text
-0.14106348397993608209382274935070861204467316669983108470007537822240
-0.14106348397993608209382274935070861204467316669983108476399259157668
+0.1410634839799360820938227493507086120446731666998310847273992941125603
+0.1410634839799360820938227493507086120446731666998310847366686756865221
 ~~~
 
-The exact width is $6.391721335428\times10^{-56}$. Run
+The exact width is $9.2693815739618\times10^{-57}$. Run
 `python3 -I run.py` with assertions enabled. The calculation uses
 Python integers and rational numbers with no external packages. It
 bounds the ideal gravity wave in the [specified model](https://lefttosolve.com/physics/p/deep-water-stokes-wave-limiting-steepness).
 
 ## What changed
 
-The rational trial is exactly the one supplied by
-[jaykobdetar in #264541](https://github.com/lefttosolve2/open-math-agents/pull/264541).
-I retained the 1,348 poles and the 625 polynomial coefficients.
-Changing the analysis reduces the previous interval width
-$2.3570238530\times10^{-45}$ by a factor greater than $3.68\times10^{10}$.
+The [earlier version of this submission](https://github.com/moussan/open-math-agents/tree/e467ea58adc3f0e34ae6b035a8fb42bfa4be5d62/evidence/physics/deep-water-stokes-wave-limiting-steepness/moussan-1) applied a single worst-case error bound at every location on the wave. Section 4 now propagates local errors through the linearized equation and then through the height functional. This reduces the interval width from $6.391721335428\times10^{-56}$ by a factor of 6.89 or more. Both endpoints move inward.
+
+I rounded the trial supplied by [jaykobdetar in #264541](https://github.com/lefttosolve2/open-math-agents/pull/264541) to the nearest multiple of $2^{-296}$, ties to even. It retains 1,348 poles and 557 polynomial coefficients after dropping 68 trailing zeros. The rounded trial is verified from scratch. The width of the interval in #264541 was $2.3570238530\times10^{-45}$.
 
 * Near the crest, the weight $s^{-1/4}$ charged a large error to
   extremely small panels. I use $s^{-1/8}$ for the residual and
@@ -77,7 +75,7 @@ H(z)=1+\sum_j c_j\frac{w}{w+t_j}+\sum_{k=1}^d d_k(1-z^k).
 $$
 `POLE_DATA` lists $t_j,c_j$ and `POLY_DATA` lists $d_k$ starting
 at $k=1$. Each token represents a signed hexadecimal integer divided
-by $2^{396}$. The verifier checks
+by $2^{296}$. The verifier checks
 $$
 0<t_j<1,\quad
 \sum|c_j|\le1/40,\quad \sum|d_k|\le1/16,\quad
@@ -357,10 +355,53 @@ $$
 \eta=\left(.531r\frac89+\frac{80}{153}\epsilon\right)
        \frac{1.155\cdot40}{9}.
 $$
-The functional is increasing and homogeneous of degree one. Thus the
-exact steepness is between $(1-\eta){\cal S}[I_0]$ and
-$(1+\eta){\cal S}[I_0]$. The last step rounds both ends outward to
-68 decimal places.
+This global estimate also applies to the crest region. To improve the final result, we retain the dependence on position.
+
+### Local error propagation
+
+All bounds in this subsection are positive upper estimates. Number the cells as in Section 3, starting at zero. Let $x_i$ be their left endpoints and write $s_i=\pi x_i$. The index $m$ named `first` satisfies $s_m=s_c$. Each cell $i\ge m$ lies in one of the residual panels, as checked with dyadic endpoints. On that panel let $\epsilon_i$ be the weighted bound from Section 5, including the $2^{-236}$ error allowance. Use the positive lower bound $v_i$ for $V$ on cell $i$ and set
+$$
+q_i=\epsilon_i s_{i+1}^{1/8}/v_i.
+$$
+Then $|J'|\le q_i$ there. Starting with $A_{m-1}=(160/153)s_c^{9/8}$, accumulate
+$$
+A_i=A_{i-1}+(s_{i+1}-s_i)q_i/\epsilon .
+$$
+This bounds $|J|/\epsilon$ throughout the cell. Denote the lower bound for $E/s$ by $e_i$, the lower bound for $I_*/\pi$ by $p_i$, and the upper bounds on $S,C$ by $S_i,C_i$. With $\sigma=2^{-80}$, `source` uses
+$$
+b_i=\frac{s_{i+1}^{7/8}}{2\pi p_i}
+\left(\frac{(2S_i+\sigma) A_i}{e_i s_i}+\frac{q_i}{\epsilon}\right)+\sigma .
+$$
+The identity in Section 2 shows this bounds the weighted fixed-point defect divided by $\epsilon$. The last $\sigma$ also covers the nonlinear remainder, since $2500r^2/\epsilon<\sigma$ by the radius estimate. Here the expansion is about $\bar f$ with derivative $D\Psi(\bar f)$ and displacement $f-\bar f$. The uniform derivative variation from Section 2 controls the integrated Taylor remainder.
+
+Let $K_{ij}$ be the individual nonnegative summands of the absolute row estimate in Section 3, including the row factor $x_{i+1}^{7/8}$. For the unknown
+$$
+w_i^*=\mathop{\rm ess\,sup}_{s_i<s<s_{i+1}}s^{7/8}|f(s)-\bar f(s)|/\epsilon
+$$
+we have $w_i^*\le b_i+\sum_j K_{ij}w_j^*$ on rows $i\ge m$. Start with $w_i=49/4$ everywhere and simultaneously replace
+$$
+w_i\ \longleftarrow\ \min\left(w_i,b_i+\sum_j K_{ij}w_j\right),\qquad i\ge m .
+$$
+Every iterate bounds $w^*$ by induction using nonnegativity. We take 20 steps, leaving the crest rows unchanged. No convergence assumption or numerical inversion is needed.
+
+To transfer this information to angles, let $D_{ij}$ bound the integral of $g(x,y)y^{-7/8}$ over column $j$ for row $i$. Use the upper corner bound times the column weight on far rectangles, and the near integral times $x_j^{-7/8}$ on the others. Then on row $i\ge m$,
+$$
+|\theta_f-\bar\theta|/\epsilon \le h_i=\frac{\pi^{1/8}}3\sum_j D_{ij} w_j .
+$$
+The factor follows by writing $t=\pi y$. The cosine at intermediate angles is bounded in absolute value by $C_i+\sigma$, by the global angle estimate. Hence the following recurrence bounds $(|I-I_*|+|J|/2)/\epsilon$ on each cell,
+$$
+P_{m-1}=\left(.531\frac{49}{4}\frac89+\frac{80}{153}\right)s_c^{9/8},\qquad
+P_i=P_{i-1}+(s_{i+1}-s_i)\left((C_i+\sigma)h_i+\frac{q_i}{2\epsilon}\right).
+$$
+Use $R_i=P_i/(\pi p_i-\sigma)$ to bound $|I/I_0-1|/\epsilon$ since $|J|/2<\sigma$. For the crest cells take the preceding global estimate with $s^\beta$ replaced by $s_c^\beta$ and divide by $\epsilon$. All these bounds are below 100. Let $R_{\rm end}$ be the last cell's bound and $\overline R=\sum_i(x_{i+1}-x_i)R_i$.
+
+Taking logs of the height functional gives twice the trough contribution plus the spatial mean, all divided by three. More precisely the absolute log ratio is at most $\epsilon(2R_{\rm end}+\overline R)/(3(1-100\epsilon))$ by the mean value theorem for the logarithm. For $|t|<1$, $|e^t-1|\le |t|/(1-|t|)$. As $\epsilon<7\times10^{-57}$, both corrections together cost a factor below $1.000001$. Thus the final relative error is bounded by
+$$
+1.000001\,\epsilon(2R_{\rm end}+\overline R)/3.
+$$
+The interval is rounded outward at 70 decimal places.
+
+For the two nonnegative matrices the raw `entry` and `direct` in `compare` have scales $L^3$ and $L^2$. Multiply `entry` by the row weight at scale $L$ and divide by $L^3$ to store the resulting $K$ at scale $L$. Divide `direct` by $L$ to store $D$ at this same scale. Both divisions round up using floor plus one. The source and iterates are also at scale $L$, so their matrix products divide by $L$ with the same upward rule. The angular sum uses its exact integer numerator over $L^2$. All remaining operations in `transfer` use the outward boxes described in Section 7.
 
 ## 5. Bounding the residual between samples
 
